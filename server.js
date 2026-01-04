@@ -183,12 +183,14 @@ app.post('/api/sessions', (req, res) => {
 
 app.get('/api/session/:roomId', (req, res) => {
   const { roomId } = req.params;
+  console.log(roomId);
   const session = db.prepare(`
     SELECT s.*, t.username as teacher_name 
     FROM sessions s 
     JOIN teachers t ON s.teacher_id = t.id 
     WHERE s.room_id = ? AND s.ended_at IS NULL
   `).get(roomId);
+  console.log(session);
 
   if (!session) {
     return res.status(404).json({ error: 'Session not found' });
@@ -291,6 +293,7 @@ io.on('connection', (socket) => {
   socket.on('student:join-session', ({ roomId, studentId, studentName, studentUsn }) => {
     const session = activeSessions.get(roomId);
     if (session) {
+     
       session.students.set(socket.id, { studentId, studentName, studentUsn });
       socket.join(roomId);
       
